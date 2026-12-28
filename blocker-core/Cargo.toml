@@ -1,0 +1,57 @@
+[package]
+name = "blocker-core"
+version = "0.1.0"
+edition = "2021"
+# MPL-2.0 to match Brave's adblock-rust, which this crate wraps.
+license = "MPL-2.0"
+description = "DNS-level ad/tracker blocking core for the Free Ad Blocker Android app, wrapping Brave's adblock-rust"
+readme = "README.md"
+
+[lib]
+name = "blocker_core"
+# cdylib: libblocker_core.so loaded by the Android app via JNI.
+# rlib:   lets the unit tests and the bench example link the Rust API.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Brave's adblock-rust, pinned exactly. 0.13.2 is the latest 0.13.x
+# (0.14.0 exists upstream; upgrading is a deliberate, separate step).
+#
+# default-features = false drops the default "single-thread" feature:
+# with it, Engine holds a RefCell and is NOT Sync, so it cannot sit
+# behind a global RwLock shared by the VPN service's DNS threads.
+# Without it, adblock uses Mutex/Arc internally and Engine: Send + Sync
+# (upstream even has a static_assert_sync test for this configuration).
+# "embedded-domain-resolver" (public-suffix list) and
+# "full-regex-handling" are kept from the default set.
+adblock = { version = "=0.13.2", default-features = false, features = [
+    "embedded-domain-resolver",
+    "full-regex-handling",
+] }
+
+# JNI bindings, pinned exactly. 0.22 rewrote the API around
+# EnvUnowned::with_env(); see src/jni_bridge.rs.
+jni = "=0.22.5"
+
+# Public-suffix list, to reject entries like co.uk / github.io that
+# would otherwise block or allow everything underneath them.
+psl = "=2.1.284"
+
+[profile.release]
+# opt-level 3, not "z": should_block_domain is on the hot path of every
+# DNS query the VPN service handles, and the adblock engine/regex code
+# benefits noticeably from full optimisation. Size is recovered with
+# thin LTO, a single codegen unit and symbol stripping instead, which
+# together keep the .so small without slowing lookups down.
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+# NOTE: panic must stay "unwind" (the default). panic = "abort" would
+# make catch_unwind in the JNI bridge useless and crash the whole app
+# process on any Rust panic instead of returning false to Kotlin.
+panic = "unwind"
+# Checked arithmetic in release too: the hot path cost is negligible
+# here, and a wrapping overflow in list-size/rule accounting would be
+# a silent correctness bug rather than a caught panic.
+overflow-checks = true

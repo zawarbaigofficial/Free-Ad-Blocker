@@ -1,0 +1,7 @@
+target/
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+android-app/app/src/main/jniLibs/*/libblocker_core.so
