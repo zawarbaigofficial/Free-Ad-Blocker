@@ -25,7 +25,8 @@ downloading public filter lists when you tap **Update filter lists**.
 > tests (14 cases), cross-compiles `libblocker_core.so` for arm64-v8a and
 > x86_64 with NDK r27c, runs the Kotlin unit tests (17 cases), and builds a
 > signed release APK. Pushing a `v*` tag publishes a GitHub Release with
-> the APK attached. On-device behaviour is not tested by CI.
+> the APK attached. A push to `main` also publishes `v1.0.0` when that
+> release does not exist yet. On-device behaviour is not tested by CI.
 >
 > Release signing: the workflow uses the optional repository secrets
 > `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,

@@ -116,11 +116,26 @@ jobs:
           name: FreeAdBlocker-1.0.0-apk
           path: dist/FreeAdBlocker-1.0.0.apk
 
+      - name: Check release state
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request' && steps.rel.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          name: Free Ad Blocker ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
+          name: Free Ad Blocker ${{ steps.rel.outputs.tag }}
+          tag_name: ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: dist/FreeAdBlocker-1.0.0.apk
