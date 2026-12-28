@@ -20,16 +20,17 @@ No root required. No account, no paid API, no analytics, no tracking.
 The only network traffic the app itself makes is DNS forwarding and
 downloading public filter lists when you tap **Update filter lists**.
 
-> **Status (2026-12-24, after hardening pass):** Rust core verified
-> (14/14 tests, clippy clean, release build, benchmark) and cross-compiled
-> for Android: `libblocker_core.so` built for arm64-v8a and x86_64 via
-> `build-rust.sh` with NDK r27c. A JDK 17 + Android SDK 35 + Gradle 8.9
-> toolchain was installed in the build environment, but the Gradle daemon
-> client connection is corrupted by the sandbox network layer, so
-> `assembleDebug` could not complete there and **no APK is included yet**;
-> on-device behaviour remains unverified. The Kotlin unit tests
-> (DnsPacketTest, 17 cases) likewise still need their first run. See build
-> steps below — on a normal machine they should produce the APK directly.
+> **Status (v1.0.0):** Built and released by GitHub Actions
+> (`.github/workflows/build-release.yml`). The workflow runs the Rust core
+> tests (14 cases), cross-compiles `libblocker_core.so` for arm64-v8a and
+> x86_64 with NDK r27c, runs the Kotlin unit tests (17 cases), and builds a
+> signed release APK. Pushing a `v*` tag publishes a GitHub Release with
+> the APK attached. On-device behaviour is not tested by CI.
+>
+> Release signing: the workflow uses the optional repository secrets
+> `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,
+> `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. If they are not set, it
+> generates a temporary signing key for that build.
 
 ## Features
 
