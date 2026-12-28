@@ -29,8 +29,9 @@ class DnsPacketTest {
 
     @Test
     fun blockedOtherTypeIsNxdomain() {
-        val query = DnsPacket.buildDnsQuery("ads.example.com", 7)
-        val response = DnsPacket.buildBlockedDnsResponse(query, 16)!! // TXT
+        // TXT query (qtype 16) for a blocked domain -> NXDOMAIN, no answer.
+        val query = rawQuery(listOf("ads", "example", "com"), qtype = 16)
+        val response = DnsPacket.buildBlockedDnsResponse(query, 16)!!
         assertEquals(3, DnsPacket.u16(response, 2) and 0x000F) // RCODE NXDOMAIN
         assertEquals(0, DnsPacket.u16(response, 6)) // ANCOUNT
     }
